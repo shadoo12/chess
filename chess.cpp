@@ -25,7 +25,7 @@ bool readint(int *val) {
 void showMenu() {
     using std::cout; using std::setw; using std::endl;
     cout << "====" << std::right << setw(6) << "Chess"  <<setw(5) << "====" << endl
-         << endl << " 1. New game\n 2. Save game\n 3. Load game\n 4. Show scores\n 5. Play versus Computer\n 6. Open GUI\n 0. Exit"
+         << endl << " 1. New game\n 2. Play a move\n 3. Save game\n 4. Load game\n 5. Show scores\n 6. Play versus Computer\n 7. Open GUI\n 0. Exit"
          << endl << endl << "Choice: ";
 }
 void newGame(Chess *g) {
@@ -47,7 +47,7 @@ void newGame(Chess *g) {
 }
 void printBoard(const Chess *g) {
     using std::cout; using std::setw; using std::endl;
-    bool flip = (*g).current == 2 ? true : false;
+    bool flip = (*g).current == 2;
 
     for (int i = 0; i <  MAXN; i++) {
         int j = flip ? MAXN - 1 - i : i;
@@ -118,32 +118,68 @@ int findPiece(const Chess *g, char piece, int fromRow, int fromCol) {
     return 0;
 
 }
-bool belongCurrent(const Chess *g, char p) {
+bool belongsCurr(const Chess *g, char p) {
     if ((*g).current == 1)
         return p >= 'A' && p <= 'Z';
     return p >= 'a' && p <= 'z';
 }
-bool canMove(const Chess *g, int targRow, int targCol, int fromRow, int fromCol ) {
+
+bool fivefunctionstoclearpath(const Chess *g, int fromRow, int fromCol, int targRow, int targCol) {
+    int rowstep = 0;
+    if (targRow > fromRow) 
+        rowstep = 1;
+    else if (targRow < fromRow)
+        rowstep = -1;
+    int colstep = 0;
+    if (targCol > fromCol)
+        colstep = 1;
+    else if(targCol < fromCol)
+        colstep = -1;
+    int r = fromRow + rowstep;
+    int c = fromCol + colstep;
+    while (r != targRow || c != targCol) {
+        if ((*g).board[r][c] != '.')
+            return false;
+        r += rowstep;
+        c += colstep;
+    }
+    return true;
+}
+
+bool Movable(const Chess *g, int targRow, int targCol, int fromRow, int fromCol ) {
     if (fromRow < 0 || fromRow >= MAXN || fromCol < 0 || fromCol >= MAXN)
         return false;
     if (targRow < 0 || targRow >= MAXN || targCol < 0 || targCol >= MAXN)
         return false;
 
-    char p = (*g).board[fromRow][fromCol];
-    if(!belongCurrent(g,p))
+    if(!belongsCurr(g,(*g).board[fromRow][fromCol]))
         return false;
-    if (belongCurrent(g,(*g).board[targRow][targCol]))
+    if (belongsCurr(g,(*g).board[targRow][targCol]))
         return false;
-    switch(std::toupper(p)) {
-        case 'R': {
-            if(fromRow == targCol && fromCol == targCol)
-                return false;
-            if (targRow != fromRow && fromCol != targCol)
-                return false;
-            
-        }; break;
-    }
+    int rowdist = targRow - fromRow;
+    int coldist = targCol - fromCol;
+    if (rowdist < 0) 
+        rowdist = -rowdist;
+    if(coldist < 0) 
+        coldist = -coldist;
+    bool straight = (rowdist == 0 || coldist == 0);
+    bool diagonal = (rowdist == coldist);
 
+    switch(std::toupper((*g).board[fromRow][fromCol])) {
+        case 'R': return straight && fivefunctionstoclearpath(g,fromRow,fromCol,targRow,targCol); break;
+        case 'B': return diagonal && fivefunctionstoclearpath(g,fromRow,fromCol,targRow,targCol);break;
+        case 'Q': return (straight || diagonal) && fivefunctionstoclearpath(g,fromRow,fromCol,targRow,targCol);break;
+        case 'N': return (rowdist == 1 && coldist == 2) || (rowdist == 2 && coldist == 1); break;
+        case 'K': return (straight || diagonal) && rowdist <= 1 && coldist <= 1; break; 
+        case 'P': {
+            int direction = (*g).current == 1 ? -1 : 1;
+            int startRow = (*g).current == 1 ? 6 : 1;
+        
+
+        }
+        
+    }
+    return false;
 }
 
 
@@ -181,19 +217,16 @@ int main() {
    
     do {
         showMenu();
-        while (!readint(&choice))
+        while(!readint(&choice))
             cout << "Please enter a number\n";
 
         switch (choice) {
             case 1: newGame(&c); printBoard(&c); break;
-            case 4: showScores(&c); break;
-            case 6: Gui(&c); break;
+            case 5: showScores(&c); break;
+            case 7: Gui(&c); break;
             case 0: cout << "Exiting\n"; break;
             default: cout << "Invalid input, 0 to exit.\n";
         }
     } while (choice != 0);
-
-
-
     return 0;
 }
