@@ -9,9 +9,15 @@
         "-g",
         "-std=c++17",
         "-Wall",
+        "-I", "C:/raylib/raylib/src",
         "${file}",
         "-o",
-        "${fileDirname}\\${fileBasenameNoExtension}.exe"
+        "${fileDirname}\\${fileBasenameNoExtension}.exe",
+        "-L", "C:/raylib/raylib/src",
+        "-lraylib",
+        "-lopengl32",
+        "-lgdi32",
+        "-lwinmm"
       ],
       "options": { "cwd": "${fileDirname}" },
       "problemMatcher": ["$gcc"],
