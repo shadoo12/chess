@@ -2,15 +2,16 @@
 #include <iomanip>
 #include <string>
 #include <cctype>
-#include "raylib.h" 
+#include <raylib.h>
 const int MAXN = 8;
 const int square = 100;
 
 struct Chess {
     char board[MAXN][MAXN]; 
     int current; 
-    int score1; int score2; int draws; 
-    bool over; bool wK; bool wQ; bool bQ; bool bK;
+    int score1, score2, draws; 
+    bool over, wK, wQ, bQ, bK;
+    int enpRow, enpCol;
 };
 bool readint(int *val) {
     using std::cin;
@@ -33,7 +34,7 @@ void newGame(Chess *g) {
     (*g).current = 1;
     (*g).over = false;
     (*g).wK = true; (*g).wQ = true; (*g).bK = true; (*g).bQ = true;
-    
+    (*g).enpRow = -1; (*g).enpCol = -1;
     for (int r = 0; r < MAXN; r++) 
         for (int c = 0; c <  MAXN; c++) 
             (*g).board[r][c] = '.';
@@ -74,54 +75,12 @@ void showScores(const Chess *g) {
     cout << "Currently at " << (*g).draws << " amount of draws\n";
 }
 
-bool ParseMoves(const std::string &s, char *piece, int *targRow, int *targCol) {
-    std::string t = s;
-    char file, rank;
-    if (t.size() == 2) {
-        *piece = 'P';
-        file = t[0];
-        rank = t[1];
-    }
-    else if (t.size() == 3) {
-        char p = std::toupper(t[0]);
-        if (p != 'K' && p != 'Q' && p != 'N' && p != 'B' && p != 'R')
-            return false;
-        *piece = p;
-        file = t[1];
-        rank = t[2];
-    }
-    else if (t.size() == 4) {
-        char p = std::toupper(t[0]);
-        if (p != 'K' && p != 'Q' && p != 'N' && p != 'B' && p != 'R')
-            return false;
-        *piece = p;
-        file = t[2];
-        rank = t[3];
-    }
-
-    else return false;
-    if (file < 'a' || file > 'h') return false;
-    if (rank < '1' || rank > '8') return false;
-
-    *targCol = file - 'a';
-    *targRow = MAXN - (rank - '0');
-    return true;
-
-}
 
 
-int findPiece(const Chess *g, char piece, int fromRow, int fromCol) {
-    if ((*g).current == 1) {
-        if ((*g).board[fromRow][fromCol] == '.')
-        return 2;
-    }
-    return 0;
-
-}
 bool belongsCurr(const Chess *g, char p) {
     if ((*g).current == 1)
-        return p >= 'A' && p <= 'Z';
-    return p >= 'a' && p <= 'z';
+        return (p >= 'A' && p <= 'Z');
+    return (p >= 'a' && p <= 'z');
 }
 
 bool fivefunctionstoclearpath(const Chess *g, int fromRow, int fromCol, int targRow, int targCol) {
@@ -146,7 +105,7 @@ bool fivefunctionstoclearpath(const Chess *g, int fromRow, int fromCol, int targ
     return true;
 }
 
-bool Movable(const Chess *g, int targRow, int targCol, int fromRow, int fromCol ) {
+bool Movable(const Chess *g, int targRow, int targCol, int fromRow, int fromCol) {
     if (fromRow < 0 || fromRow >= MAXN || fromCol < 0 || fromCol >= MAXN)
         return false;
     if (targRow < 0 || targRow >= MAXN || targCol < 0 || targCol >= MAXN)
@@ -174,14 +133,85 @@ bool Movable(const Chess *g, int targRow, int targCol, int fromRow, int fromCol 
         case 'P': {
             int direction = (*g).current == 1 ? -1 : 1;
             int startRow = (*g).current == 1 ? 6 : 1;
+            if (coldist == 0) {
+                if(targRow == fromRow + direction && (*g).board[targRow][targCol] == '.')   
+                    return true;
+                if (fromRow == startRow && targRow == fromRow + direction * 2 && (*g).board[fromRow+direction][fromCol] == '.' && (*g).board[targRow][targCol] == '.')
+                    return true;
+            }
+            if (coldist == 1 && targRow == fromRow + direction) {
+                if ((*g).board[targRow][targCol] != '.')
+                    return  true;
+                if (targRow == (*g).enpRow && targCol == (*g).enpCol)
+                    return true;
+            }
         
-
-        }
-        
+        }; break;
+        default: {std::cout << "error. exiting..\n"; return false;}
     }
     return false;
 }
+bool ParseMovesandFindPiece(const Chess *g, const std::string &s, char *piece,int *targRow, int *targCol, int *fromRow, int *fromCol) {
+    std::string t = s;
+    char file, rank, from;
+    if (t.size() == 2) {
+        *piece = 'P';
+        file = t[0];
+        rank = t[1];
+    }
 
+    else if (t.size() == 3) {
+        char p = std::toupper(t[0]);
+        if (p != 'K' && p != 'Q' && p != 'N' && p != 'B' && p != 'R')
+            return false;
+        *piece = p;
+        file = t[1];
+        rank = t[2];
+
+    }
+
+    else if (t.size() == 4) {
+        char p = t[0];
+        if(p >= 'a' && p <= 'h'){
+            if(t[1] != 'x') 
+                return false;
+            *piece = 'P';
+            from = p;
+        }
+
+        else {
+            p = std::toupper(p);
+            if (p != 'K' && p != 'Q' && p != 'N' && p != 'B' && p != 'R')
+                return false;
+            if((p == 'N' || p == 'R'|| p == 'B' || p == 'Q') && (t[1] >= 'a' && t[1] <= 'h')) {
+                from = t[1];
+            }
+            else if (t[1] != 'x') {
+                std::cout << "a 4 letter move must be a capture or have a file name e.g Nxf3, Nbd2.\n";
+                return false;
+            }
+            *piece = p;
+            
+        }
+        file = t[2];
+        rank = t[3];
+    }
+    else 
+        return false;
+
+    if (file < 'a' || file > 'h')
+        return false;
+    if (rank < '1' || rank > '8') 
+        return false;
+
+    *targCol = file - 'a';
+    *targRow = MAXN - (rank - '0');
+    for (int r = 0; r < MAXN; r++) {
+        for (int c = 0; c < MAXN; c++) {
+            
+        }
+    }
+}
 
 void Gui(Chess *g) {
     SetTraceLogLevel(LOG_WARNING);
@@ -208,7 +238,7 @@ void Gui(Chess *g) {
     CloseWindow();
 }
 
-
+void Move(Chess *g,int targRow, int targCol, int fromRow, int fromCol);
 int main() {
     using std::cout; using std::cin;
     Chess c = {};
@@ -222,6 +252,7 @@ int main() {
 
         switch (choice) {
             case 1: newGame(&c); printBoard(&c); break;
+            case 2: ;break;
             case 5: showScores(&c); break;
             case 7: Gui(&c); break;
             case 0: cout << "Exiting\n"; break;
