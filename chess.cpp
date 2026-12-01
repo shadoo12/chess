@@ -132,7 +132,7 @@ bool Movable(const Chess *g, int targRow, int targCol, int fromRow, int fromCol)
         case 'K': return (straight || diagonal) && rowdist <= 1 && coldist <= 1; break; 
         case 'P': {
             int direction = (*g).current == 1 ? -1 : 1;
-            int startRow = (*g).current == 1 ? 6 : 1;
+            const int startRow = (*g).current == 1 ? 6 : 1;
             if (coldist == 0) {
                 if(targRow == fromRow + direction && (*g).board[targRow][targCol] == '.')   
                     return true;
@@ -154,6 +154,7 @@ bool Movable(const Chess *g, int targRow, int targCol, int fromRow, int fromCol)
 bool ParseMovesandFindPiece(const Chess *g, const std::string &s, char *piece,int *targRow, int *targCol, int *fromRow, int *fromCol) {
     std::string t = s;
     char file, rank, from;
+    from = '.';
     if (t.size() == 2) {
         *piece = 'P';
         file = t[0];
@@ -206,11 +207,24 @@ bool ParseMovesandFindPiece(const Chess *g, const std::string &s, char *piece,in
 
     *targCol = file - 'a';
     *targRow = MAXN - (rank - '0');
+    bool found = false;
     for (int r = 0; r < MAXN; r++) {
         for (int c = 0; c < MAXN; c++) {
-            
+            char p = (*g).board[r][c];
+            if(!belongsCurr(g,p) || std::toupper(p) != *piece)
+                continue;
+            if (from != '.' && c != from - 'a')
+                continue;
+            if(Movable(g,*targRow,*targCol,r,c)) {
+                *fromRow = r;
+                *fromCol = c;
+                found = true;
+            }
         }
     }
+    if (found == false)
+        return false;
+    return true;
 }
 
 void Gui(Chess *g) {
