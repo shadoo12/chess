@@ -14,7 +14,7 @@ this has been very confusing.
 
 belongsCurr returns true if the piece passed by value is either whites or blacks, it can be used to reject pieces that are not the current players own.
 
-fivefunctionstoclearpath is a helper function to check if the path is clear for the rook bishop and queen.
+clearpath is a helper function to check if the path is clear for the rook bishop and queen.
 it works out the steps for the row and columns assuming the moves are already straight or diagonals.
 e.g. row +1, col 0 is down, row +1 col+1 is a diagonal.
 this way all 8 directions are accounted for.
@@ -84,4 +84,5 @@ next we check if the file is an empty square and if the column doesnt match the 
 then we check if the piece is movable by calling movable, g is the board, r,c are the from position.
 and then we assign the piece's position from r and c and turn found = true, if found is false then we just return false
  
- 
+ in the move function i thought that if i could create a structure for the move occuring then it would be easier to undo a move later on.
+ initially i thought maybe i could save the game after each move but that felt too odd.
