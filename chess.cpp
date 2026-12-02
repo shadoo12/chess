@@ -2,7 +2,9 @@
 #include <iomanip>
 #include <string>
 #include <cctype>
+#ifndef NO_GUI
 #include <raylib.h>
+#endif
 const int MAXN = 8;
 const int square = 100;
 struct Move {
@@ -281,7 +283,7 @@ bool inCheck(const Chess *g, bool byWhite) {
     }
     return false;
 }
-
+#ifndef NO_GUI
 void Gui(Chess *g) {
     SetTraceLogLevel(LOG_WARNING);
     InitWindow(square * MAXN, square * MAXN, "Chess");
@@ -306,7 +308,7 @@ void Gui(Chess *g) {
     }
     CloseWindow();
 }
-
+#endif
 void makeMove(Chess *g, Move *m) {
     int fromRow = (*m).fromRow, fromCol = (*m).fromCol;
     int targRow = (*m).targRow, targCol = (*m).targCol;
@@ -367,7 +369,13 @@ int main() {
                 }
             };break;
             case 5: showScores(&c); break;
-            case 7: Gui(&c); break;
+            case 7:  {
+                #ifndef NO_GUI
+                    Gui(&c);
+                #else
+                    std::cout << "No gui available.\n";
+                #endif  
+            }; break;
             case 0: cout << "Exiting\n"; break;
             default: cout << "Invalid input, 0 to exit.\n";
         }
