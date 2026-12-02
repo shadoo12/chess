@@ -1,6 +1,10 @@
-I reused some code from the tictactoe project, such as readint and newgame, printboard,showscores and slightly modified them to fit this program.
+git is  installed, so is cmake. 
 
-the Chess structure contains:
+
+I reused some code from the tictactoe project, such as readint and newgame, printboard,showscores and slightly modified them to fit this program.
+# Chess
+Two player game with optional gui.
+# Chess structure contains:
 - board
 - current player
 - scores
