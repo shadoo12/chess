@@ -1,4 +1,20 @@
-git is  installed, so is cmake. 
+# Requirements
+- A C++17 compiler 
+- CMake 3.14 or newer
+- Git 
+
+## Build and run
+```
+cmake -B build -G Ninja
+cmake --build build
+./build/chess.exe
+```
+
+Console only (no raylib, no download):
+```
+cmake -B build -G Ninja -DWITH_GUI=OFF
+cmake --build build
+```
 
 
 I reused some code from the tictactoe project, such as readint and newgame, printboard,showscores and slightly modified them to fit this program.
