@@ -24,10 +24,25 @@ Two player game with optional gui.
 - board
 - current player
 - scores
--  if game is over
+- if game is over
 - both king and queen side castling flags, (intialized to true);
 - en passant position
+# Move structure contains: 
+- the move
+- the target square
+- the piece that moved
+- what got captured
+- en passant square before the move
+- castling before move
 
+parse and find piece function uses the move structure to fill pieces and the square we move to, then movable uses them to check if u can move there.
+in the move function i thought that if i could create a structure for the move occuring then it would be easier to undo a move later on and so i made a move function and replaced most of the previous arguments with a Move variable
+initially i thought maybe i could save the game after each move but that felt too odd.
+the move function copies the en passant and castling flags from the game before the move into the Move variable 
+
+
+
+ # function logic
 uppercase letters were used for white and lowercase for black.
 row 0 is the top of the board, rank 8 and row 7 is the bottom.
 this has been very confusing.
@@ -104,5 +119,4 @@ next we check if the file is an empty square and if the column doesnt match the 
 then we check if the piece is movable by calling movable, g is the board, r,c are the from position.
 and then we assign the piece's position from r and c and turn found = true, if found is false then we just return false
  
- in the move function i thought that if i could create a structure for the move occuring then it would be easier to undo a move later on.
- initially i thought maybe i could save the game after each move but that felt too odd.
+
